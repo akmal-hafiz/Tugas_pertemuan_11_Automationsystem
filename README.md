@@ -48,6 +48,48 @@ Relasi: `kategori 1—N produk`, `transaksi 1—N detail_transaksi`, dan `produk
 
 Tambahkan kategori/produk melalui menu, lakukan checkout dari Kasir, lihat detail pada Riwayat Transaksi, ekspor memakai filter tanggal, dan buat backup dari menu Backup Database. Kategori/produk yang memiliki penggunaan historis tidak dapat dihapus.
 
+## Pengembangan yang dilakukan
+
+1. **Lima produk terlaris** di Dashboard (fitur/database). Query memakai `SUM()`, `INNER JOIN`, `GROUP BY`, `ORDER BY ... DESC`, dan `LIMIT`.
+2. **Validasi form lebih lengkap.** Nama kategori kosong ditolak saat edit, kategori produk wajib dipilih, isian form produk tidak hilang saat gagal disimpan, dan input checkout yang tidak valid diberi pesan bahasa Indonesia.
+3. **Desain antarmuka dengan identitas visual sendiri.** Satu warna aksen navy `#173b63`, font Inter, angka rata kanan, menu aktif, sidebar offcanvas di HP, konfirmasi hapus memakai modal, dan empty state di setiap tabel.
+4. **Kasir lebih cepat dipakai.** Cari produk, tombol tambah/kurang jumlah, kembalian tampil langsung, tombol uang cepat, dan tombol simpan nonaktif jika uang kurang. Server tetap memeriksa ulang stok dan pembayaran.
+5. **Halaman cetak struk lebih rapi.** Detail transaksi tampil seperti struk dan dicetak tanpa sidebar atau tombol.
+
+Tidak ada perubahan pada `schema.sql`, nama tabel, nama kolom, maupun nama route.
+
+## Perbaikan bug
+
+- Edit kategori dengan nama berisi spasi menyimpan string kosong. Sekarang ditolak.
+- Koneksi database tidak ditutup saat terjadi error. Setelah kode produk duplikat, perubahan berikutnya gagal `database is locked`. Sekarang semua koneksi ditutup dengan `try/finally`.
+- Checkout menampilkan pesan Python mentah (`invalid literal for int()`). Sekarang memakai pesan bahasa Indonesia.
+- Kolom "Dibuat" pada halaman backup menampilkan angka timestamp. Sekarang menampilkan tanggal.
+- Nama produk di keranjang ditulis memakai `innerHTML` sehingga HTML di nama produk ikut dijalankan. Sekarang memakai `textContent`.
+- Nama produk berawalan `=` terbaca sebagai rumus di file Excel. Sekarang disimpan sebagai teks.
+- Hapus produk/kategori yang tidak ada menampilkan "berhasil dihapus". Sekarang "tidak ditemukan".
+
+## Pengujian
+
+Pengujian otomatis memakai Flask test client dan database sementara, sehingga database aplikasi tidak berubah.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Yang diuji: semua halaman GET mengembalikan 200, checkout berhasil mengurangi stok, checkout dengan uang kurang atau stok kurang tidak menyimpan apa pun (rollback), input checkout tidak valid, edit kategori dengan nama kosong ditolak, kode duplikat tidak mengunci database, produk dengan riwayat transaksi tidak bisa dihapus, dan seed dapat dijalankan ulang tanpa duplikasi.
+
+## Screenshot
+
+Perbandingan sebelum dan sesudah, lebar desktop (1366px) dan HP (390px), ada di `docs/screenshots/sebelum/` dan `docs/screenshots/sesudah/`.
+
+| Halaman | Sebelum | Sesudah |
+|---|---|---|
+| Dashboard | ![](docs/screenshots/sebelum/1-dashboard-desktop.png) | ![](docs/screenshots/sesudah/1-dashboard-desktop.png) |
+| Kasir | ![](docs/screenshots/sebelum/2-kasir-desktop.png) | ![](docs/screenshots/sesudah/2-kasir-desktop.png) |
+| Produk (HP) | ![](docs/screenshots/sebelum/3-produk-mobile.png) | ![](docs/screenshots/sesudah/3-produk-mobile.png) |
+| Detail transaksi | ![](docs/screenshots/sebelum/8-transaksi-detail-desktop.png) | ![](docs/screenshots/sesudah/8-transaksi-detail-desktop.png) |
+
 ## Query utama
 
 Daftar produk menggunakan `INNER JOIN`, pencarian menggunakan `LIKE` dengan placeholder `?`, dashboard memakai `COUNT`, `SUM`, `ORDER BY`, dan `LIMIT`. Checkout memakai `BEGIN IMMEDIATE`, pengecekan stok, `commit()` atau `rollback()` sehingga perubahan atomik.
