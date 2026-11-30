@@ -5,3 +5,12 @@ database/*.db
 backups/*
 exports/*
 .env
+
+# Sampah sistem operasi dan arsip macOS
+.DS_Store
+__MACOSX/
+._*
+Thumbs.db
+
+# Cache pengujian
+.pytest_cache/
