@@ -34,7 +34,7 @@
   </div>
 
   <div class="row g-4">
-    <div class="col-lg-5">
+    <div class="col-lg-5 d-flex flex-column gap-4">
       <div class="card">
         <div class="card-header">
           <h2 class="section-title">Stok rendah (≤ 5)</h2>
@@ -56,6 +56,35 @@
               {% else %}
                 <tr>
                   <td colspan="2" class="empty">Semua produk stoknya di atas 5.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="section-title">Lima produk terlaris</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Produk</th>
+                <th scope="col" class="num">Terjual</th>
+                <th scope="col" class="num">Pendapatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in best_sellers %}
+                <tr>
+                  <td>{{ b.nama_produk }}<span class="cell-sub">{{ b.kode_produk }}</span></td>
+                  <td class="num">{{ b.total_terjual }}</td>
+                  <td class="num">{{ b.total_pendapatan|rupiah }}</td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="3" class="empty">Belum ada produk terjual.</td>
                 </tr>
               {% endfor %}
             </tbody>

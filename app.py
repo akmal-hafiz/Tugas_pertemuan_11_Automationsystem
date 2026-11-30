@@ -61,9 +61,22 @@ def dashboard():
         # INNER JOIN untuk menampilkan nama kategori dari produk yang stoknya rendah.
         low_stock = db.execute("SELECT p.*, k.nama_kategori FROM produk p INNER JOIN kategori k ON k.id = p.kategori_id WHERE p.stok <= 5 ORDER BY p.stok, p.nama_produk").fetchall()
         latest = db.execute("SELECT * FROM transaksi ORDER BY tanggal_transaksi DESC, id DESC LIMIT 5").fetchall()
+        # Lima produk terlaris: SUM jumlah terjual per produk (GROUP BY),
+        # diurutkan dari yang terbanyak (ORDER BY ... DESC) lalu diambil 5 (LIMIT).
+        best_sellers = db.execute(
+            """SELECT p.kode_produk, p.nama_produk,
+                      SUM(d.jumlah) AS total_terjual,
+                      SUM(d.subtotal) AS total_pendapatan
+               FROM detail_transaksi d
+               INNER JOIN produk p ON p.id = d.produk_id
+               GROUP BY d.produk_id
+               ORDER BY total_terjual DESC, total_pendapatan DESC
+               LIMIT ?""",
+            (5,),
+        ).fetchall()
     finally:
         db.close()
-    return render_template("dashboard.html", stats=stats, today_stats=today_stats, low_stock=low_stock, latest=latest)
+    return render_template("dashboard.html", stats=stats, today_stats=today_stats, low_stock=low_stock, latest=latest, best_sellers=best_sellers)
 
 
 @app.route("/kategori")
