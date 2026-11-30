@@ -1,13 +1,19 @@
 {% extends 'base.html' %}
+{% set page_title = 'Kategori' %}
 {% block content %}
-  <h2 class="mb-3">Kategori</h2>
+  <div class="page-head">
+    <p class="page-desc">Kelompok produk. Nama bisa diubah langsung di tabel.</p>
+  </div>
   <div class="row g-4">
     <div class="col-md-4">
       <div class="card">
-        <div class="card-header">Tambah Kategori</div>
+        <div class="card-header">
+          <h2 class="section-title">Tambah kategori</h2>
+        </div>
         <div class="card-body">
           <form method="post" action="{{ url_for('kategori_tambah') }}">
-            <input name="nama_kategori" class="form-control mb-2" placeholder="Nama kategori" required>
+            <label class="form-label" for="kategori-baru">Nama kategori</label>
+            <input id="kategori-baru" name="nama_kategori" class="form-control mb-3" required>
             <button class="btn btn-primary w-100">Tambah</button>
           </form>
         </div>
@@ -15,33 +21,38 @@
     </div>
     <div class="col-md-8">
       <div class="card">
-        <table class="table align-middle mb-0">
-          <thead>
-            <tr>
-              <th>Nama Kategori</th>
-              <th>Jumlah Produk</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for c in categories %}
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
               <tr>
-                <td>
-                  <form class="d-flex gap-2" method="post" action="{{ url_for('kategori_edit', category_id=c.id) }}">
-                    <input name="nama_kategori" class="form-control form-control-sm" value="{{ c.nama_kategori }}">
-                    <button class="btn btn-sm btn-outline-primary">Simpan</button>
-                  </form>
-                </td>
-                <td>{{ c.jumlah_produk }}</td>
-                <td class="text-end">
-                  <form method="post" action="{{ url_for('kategori_hapus', category_id=c.id) }}" onsubmit="return confirm('Hapus kategori ini?')">
-                    <button class="btn btn-sm btn-outline-danger">Hapus</button>
-                  </form>
-                </td>
+                <th scope="col">Nama kategori</th>
+                <th scope="col" class="num">Produk</th>
+                <th scope="col"><span class="visually-hidden">Aksi</span></th>
               </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {% for c in categories %}
+                <tr>
+                  <td>
+                    <form class="d-flex gap-2" method="post" action="{{ url_for('kategori_edit', category_id=c.id) }}">
+                      <label class="visually-hidden" for="kategori-{{ c.id }}">Nama kategori {{ c.nama_kategori }}</label>
+                      <input id="kategori-{{ c.id }}" name="nama_kategori" class="form-control form-control-sm" value="{{ c.nama_kategori }}" required>
+                      <button class="btn btn-sm btn-outline-secondary">Simpan</button>
+                    </form>
+                  </td>
+                  <td class="num">{{ c.jumlah_produk }}</td>
+                  <td class="actions">
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirm-delete" data-action="{{ url_for('kategori_hapus', category_id=c.id) }}" data-kind="Kategori" data-name="{{ c.nama_kategori }}">Hapus</button>
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="3" class="empty">Belum ada kategori. Tambahkan lewat form di samping.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>

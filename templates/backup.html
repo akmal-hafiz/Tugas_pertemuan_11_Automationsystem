@@ -1,38 +1,38 @@
 {% extends 'base.html' %}
+{% set page_title = 'Backup Database' %}
 {% block content %}
-  <div class="d-flex justify-content-between mb-3">
-    <div>
-      <h2>Backup Database</h2>
-      <p class="text-muted">Salinan konsisten dibuat dengan SQLite Connection.backup().</p>
-    </div>
+  <div class="page-head">
+    <p class="page-desc">Salinan konsisten dibuat dengan SQLite Connection.backup().</p>
     <form method="post" action="{{ url_for('backup_create') }}">
-      <button class="btn btn-primary"><i class="bi bi-database-add"></i> Buat Backup Database</button>
+      <button class="btn btn-primary">Buat backup</button>
     </form>
   </div>
   <div class="card">
-    <table class="table mb-0">
-      <thead>
-        <tr>
-          <th>Nama File</th>
-          <th>Dibuat</th>
-          <th>Ukuran</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for f in files %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
           <tr>
-            <td>{{ f.name }}</td>
-            <td>{{ f.stat().st_mtime|waktu }}</td>
-            <td>{{ (f.stat().st_size/1024)|round(1) }} KB</td>
-            <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('backup_download', filename=f.name) }}">Download</a></td>
+            <th scope="col">Nama file</th>
+            <th scope="col">Dibuat</th>
+            <th scope="col" class="num">Ukuran</th>
+            <th scope="col"><span class="visually-hidden">Aksi</span></th>
           </tr>
-        {% else %}
-          <tr>
-            <td colspan="4" class="text-center text-muted py-4">Belum ada backup.</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for f in files %}
+            <tr>
+              <td class="text-break">{{ f.name }}</td>
+              <td class="text-nowrap">{{ f.stat().st_mtime|waktu }}</td>
+              <td class="num">{{ (f.stat().st_size/1024)|round(1) }} KB</td>
+              <td class="actions"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('backup_download', filename=f.name) }}">Unduh</a></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" class="empty">Belum ada backup. Klik "Buat backup" untuk membuat salinan pertama.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 {% endblock %}

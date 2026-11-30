@@ -1,45 +1,48 @@
 {% extends 'base.html' %}
+{% set page_title = 'Detail Transaksi' %}
 {% block content %}
-  <div class="d-flex justify-content-between mb-3">
-    <h2>Detail Transaksi</h2>
-    <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Cetak Struk</button>
+  <div class="page-head">
+    <p class="page-desc">Struk transaksi {{ transaction.kode_transaksi }}.</p>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="{{ url_for('transaksi') }}">Kembali</a>
+      <button type="button" class="btn btn-primary" onclick="window.print()">Cetak struk</button>
+    </div>
   </div>
   <div class="card receipt">
-    <div class="card-body">
-      <div class="row mb-3">
-        <div class="col">
-          <b>{{ transaction.kode_transaksi }}</b><br>
-          <small>{{ transaction.tanggal_transaksi }}</small>
+    <div class="receipt-body">
+      <div class="receipt-head">
+        <div class="receipt-store">SmartPOS</div>
+        <div class="receipt-meta">{{ transaction.kode_transaksi }}</div>
+        <div class="receipt-meta">{{ transaction.tanggal_transaksi }}</div>
+      </div>
+      <ul class="receipt-items">
+        {% for d in details %}
+          <li>
+            <div class="receipt-line">
+              <span>{{ d.nama_produk }}</span>
+              <span>{{ d.subtotal|rupiah }}</span>
+            </div>
+            <div class="receipt-meta">{{ d.jumlah }} × {{ d.harga_satuan|rupiah }} · {{ d.kode_produk }}</div>
+          </li>
+        {% else %}
+          <li class="receipt-meta">Tidak ada item.</li>
+        {% endfor %}
+      </ul>
+      <div class="receipt-totals">
+        <div class="receipt-line summary-total">
+          <span>Total</span>
+          <span>{{ transaction.total_harga|rupiah }}</span>
         </div>
-        <div class="col text-end">SmartPOS</div>
+        <div class="receipt-line mt-2">
+          <span>Bayar</span>
+          <span>{{ transaction.jumlah_bayar|rupiah }}</span>
+        </div>
+        <div class="receipt-line">
+          <span>Kembalian</span>
+          <span>{{ transaction.kembalian|rupiah }}</span>
+        </div>
       </div>
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Produk</th>
-            <th>Harga</th>
-            <th>Jumlah</th>
-            <th class="text-end">Subtotal</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for d in details %}
-            <tr>
-              <td>{{ d.nama_produk }}<small class="d-block text-muted">{{ d.kode_produk }}</small></td>
-              <td>{{ d.harga_satuan|rupiah }}</td>
-              <td>{{ d.jumlah }}</td>
-              <td class="text-end">{{ d.subtotal|rupiah }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-      <div class="text-end">
-        <p>
-          Total: <b>{{ transaction.total_harga|rupiah }}</b><br>
-          Bayar: {{ transaction.jumlah_bayar|rupiah }}<br>
-          Kembalian: {{ transaction.kembalian|rupiah }}
-        </p>
-      </div>
+      <p class="receipt-foot">Terima kasih.</p>
     </div>
   </div>
 {% endblock %}

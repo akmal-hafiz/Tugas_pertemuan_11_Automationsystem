@@ -1,41 +1,64 @@
 {% extends 'base.html' %}
+{% set page_title = 'Kasir' %}
 {% block content %}
-  <h2 class="mb-3">Kasir</h2>
+  <div class="page-head">
+    <p class="page-desc">Pilih produk, periksa keranjang, lalu simpan transaksi.</p>
+  </div>
   <form method="post" action="{{ url_for('checkout') }}" id="checkout-form">
     <input type="hidden" name="items" id="cart-data">
     <div class="row g-4">
       <div class="col-lg-7">
         <div class="card">
-          <div class="card-header">Pilih Produk</div>
+          <div class="card-header">
+            <h2 class="section-title">Pilih produk</h2>
+          </div>
           <div class="card-body">
-            <div class="row g-2">
-              {% for p in products %}
-                <div class="col-md-6">
-                  <button type="button" class="product-choice btn btn-light border text-start w-100" data-id="{{ p.id }}" data-name="{{ p.nama_produk }}" data-price="{{ p.harga }}" data-stock="{{ p.stok }}">
-                    <b>{{ p.nama_produk }}</b>
-                    <small class="d-block text-muted">{{ p.harga|rupiah }} · stok {{ p.stok }}</small>
+            {% if products %}
+              <label class="form-label" for="product-search">Cari produk</label>
+              <input type="search" id="product-search" class="form-control mb-3" placeholder="Nama atau kode produk" autocomplete="off">
+              <div class="product-grid" id="product-list">
+                {% for p in products %}
+                  <button type="button" class="product-choice" data-id="{{ p.id }}" data-code="{{ p.kode_produk }}" data-name="{{ p.nama_produk }}" data-price="{{ p.harga }}" data-stock="{{ p.stok }}">
+                    <span class="product-name">{{ p.nama_produk }}</span>
+                    <span class="product-meta">
+                      <span>{{ p.harga|rupiah }}</span>
+                      <span class="{{ 'low' if p.stok <= 5 }}">stok {{ p.stok }}</span>
+                    </span>
                   </button>
-                </div>
-              {% endfor %}
-            </div>
+                {% endfor %}
+              </div>
+              <p class="empty d-none" id="product-empty">Produk tidak ditemukan.</p>
+            {% else %}
+              <p class="empty">Tidak ada produk dengan stok tersedia. Tambah stok di menu Produk.</p>
+            {% endif %}
           </div>
         </div>
       </div>
       <div class="col-lg-5">
-        <div class="card">
-          <div class="card-header">Keranjang</div>
+        <div class="card cart">
+          <div class="card-header">
+            <h2 class="section-title">Keranjang</h2>
+          </div>
           <div class="card-body">
-            <div id="cart-items">
-              <p class="text-muted">Belum ada produk.</p>
+            <div id="cart-items" aria-live="polite">
+              <p class="empty">Keranjang kosong. Klik produk untuk menambahkan.</p>
             </div>
-            <hr>
-            <div class="d-flex justify-content-between fw-bold">
+            <div class="summary-row summary-total mt-3">
               <span>Total</span>
               <span id="cart-total">Rp0</span>
             </div>
-            <label class="form-label mt-3">Jumlah Bayar</label>
-            <input type="number" min="0" name="jumlah_bayar" id="payment" class="form-control" required>
-            <button class="btn btn-primary w-100 mt-3">Simpan Transaksi</button>
+            <label class="form-label mt-3" for="payment">Jumlah bayar (Rp)</label>
+            <input type="number" min="0" step="1" inputmode="numeric" name="jumlah_bayar" id="payment" class="form-control" required>
+            <div class="quick-cash mt-2" aria-label="Uang cepat">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-cash="exact">Uang pas</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-cash="50000">Rp50.000</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-cash="100000">Rp100.000</button>
+            </div>
+            <div class="summary-row mt-3">
+              <span>Kembalian</span>
+              <span id="cart-change" aria-live="polite">Rp0</span>
+            </div>
+            <button class="btn btn-primary w-100 mt-3" id="checkout-submit" disabled>Simpan transaksi</button>
           </div>
         </div>
       </div>

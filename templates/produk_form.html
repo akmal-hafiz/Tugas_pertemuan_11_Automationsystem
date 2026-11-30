@@ -1,22 +1,25 @@
 {% extends 'base.html' %}
+{% set page_title = 'Edit Produk' if product else 'Tambah Produk' %}
 {% block content %}
   {% set v = values or product %}
-  <h2 class="mb-3">{{ 'Edit' if product else 'Tambah' }} Produk</h2>
+  <div class="page-head">
+    <p class="page-desc">{{ 'Ubah nama, kategori, harga, atau stok. Kode produk tidak dapat diubah.' if product else 'Isi data produk baru. Harga dalam Rupiah tanpa titik.' }}</p>
+  </div>
   <div class="card col-lg-8">
-    <div class="card-body">
+    <div class="card-body p-4">
       <form method="post">
         <div class="row g-3">
           <div class="col-md-6">
-            <label class="form-label">Kode Produk</label>
-            <input name="kode_produk" class="form-control" required value="{{ v.kode_produk if v else '' }}" {% if product %}readonly{% endif %}>
+            <label class="form-label" for="kode_produk">Kode produk</label>
+            <input id="kode_produk" name="kode_produk" class="form-control" required value="{{ v.kode_produk if v else '' }}" {% if product %}readonly{% endif %}>
           </div>
           <div class="col-md-6">
-            <label class="form-label">Nama Produk</label>
-            <input name="nama_produk" class="form-control" required value="{{ v.nama_produk if v else '' }}">
+            <label class="form-label" for="nama_produk">Nama produk</label>
+            <input id="nama_produk" name="nama_produk" class="form-control" required value="{{ v.nama_produk if v else '' }}">
           </div>
           <div class="col-md-4">
-            <label class="form-label">Kategori</label>
-            <select name="kategori_id" class="form-select" required>
+            <label class="form-label" for="kategori_id">Kategori</label>
+            <select id="kategori_id" name="kategori_id" class="form-select" required>
               <option value="">Pilih kategori</option>
               {% for c in categories %}
                 <option value="{{ c.id }}" {% if v and v.kategori_id|string==c.id|string %}selected{% endif %}>{{ c.nama_kategori }}</option>
@@ -24,17 +27,17 @@
             </select>
           </div>
           <div class="col-md-4">
-            <label class="form-label">Harga (Rupiah)</label>
-            <input name="harga" type="number" min="0" class="form-control" required value="{{ v.harga if v else '' }}">
+            <label class="form-label" for="harga">Harga (Rp)</label>
+            <input id="harga" name="harga" type="number" min="0" step="1" inputmode="numeric" class="form-control" required value="{{ v.harga if v else '' }}">
           </div>
           <div class="col-md-4">
-            <label class="form-label">Stok</label>
-            <input name="stok" type="number" min="0" class="form-control" required value="{{ v.stok if v else '' }}">
+            <label class="form-label" for="stok">Stok</label>
+            <input id="stok" name="stok" type="number" min="0" step="1" inputmode="numeric" class="form-control" required value="{{ v.stok if v else '' }}">
           </div>
         </div>
-        <div class="mt-4">
+        <div class="d-flex gap-2 mt-4">
           <button class="btn btn-primary">Simpan</button>
-          <a class="btn btn-light" href="{{ url_for('produk') }}">Batal</a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('produk') }}">Batal</a>
         </div>
       </form>
     </div>

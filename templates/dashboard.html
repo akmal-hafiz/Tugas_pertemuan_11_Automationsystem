@@ -1,53 +1,61 @@
 {% extends 'base.html' %}
+{% set page_title = 'Dashboard' %}
 {% block content %}
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-      <h2>Dashboard</h2>
-      <p class="text-muted mb-0">Ringkasan aktivitas SmartPOS hari ini.</p>
-    </div>
-    <a class="btn btn-primary" href="{{ url_for('kasir') }}"><i class="bi bi-plus-lg"></i> Transaksi Baru</a>
+  <div class="page-head">
+    <p class="page-desc">Ringkasan produk dan penjualan hari ini.</p>
+    <a class="btn btn-primary" href="{{ url_for('kasir') }}">Transaksi baru</a>
   </div>
+
   <div class="row g-3 mb-4">
-    <div class="col-md-3">
+    <div class="col-6 col-xl-3">
       <div class="card stat">
-        <small>Total Jenis Produk</small>
-        <h3>{{ stats.total_produk }}</h3>
+        <span class="stat-label">Jenis produk</span>
+        <span class="stat-value">{{ stats.total_produk }}</span>
       </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-xl-3">
       <div class="card stat">
-        <small>Total Stok</small>
-        <h3>{{ stats.total_stok }}</h3>
+        <span class="stat-label">Total stok</span>
+        <span class="stat-value">{{ stats.total_stok }}</span>
       </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-xl-3">
       <div class="card stat">
-        <small>Transaksi Hari Ini</small>
-        <h3>{{ today_stats.jumlah }}</h3>
+        <span class="stat-label">Transaksi hari ini</span>
+        <span class="stat-value">{{ today_stats.jumlah }}</span>
       </div>
     </div>
-    <div class="col-md-3">
+    <div class="col-6 col-xl-3">
       <div class="card stat">
-        <small>Pendapatan Hari Ini</small>
-        <h3>{{ today_stats.pendapatan|rupiah }}</h3>
+        <span class="stat-label">Pendapatan hari ini</span>
+        <span class="stat-value">{{ today_stats.pendapatan|rupiah }}</span>
       </div>
     </div>
   </div>
+
   <div class="row g-4">
     <div class="col-lg-5">
       <div class="card">
-        <div class="card-header">Stok Rendah (≤ 5)</div>
-        <div class="card-body p-0">
-          <table class="table mb-0">
+        <div class="card-header">
+          <h2 class="section-title">Stok rendah (≤ 5)</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Produk</th>
+                <th scope="col" class="num">Stok</th>
+              </tr>
+            </thead>
             <tbody>
               {% for p in low_stock %}
                 <tr>
-                  <td>{{ p.nama_produk }}<small class="d-block text-muted">{{ p.nama_kategori }}</small></td>
-                  <td class="text-end"><span class="badge bg-danger">{{ p.stok }}</span></td>
+                  <td>{{ p.nama_produk }}<span class="cell-sub">{{ p.nama_kategori }}</span></td>
+                  <td class="num"><span class="badge-low">{{ p.stok }}</span></td>
                 </tr>
               {% else %}
                 <tr>
-                  <td class="text-muted">Tidak ada stok rendah.</td>
+                  <td colspan="2" class="empty">Semua produk stoknya di atas 5.</td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -57,18 +65,29 @@
     </div>
     <div class="col-lg-7">
       <div class="card">
-        <div class="card-header">Lima Transaksi Terakhir</div>
-        <div class="card-body p-0">
-          <table class="table mb-0">
+        <div class="card-header">
+          <h2 class="section-title">Lima transaksi terakhir</h2>
+        </div>
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Transaksi</th>
+                <th scope="col" class="num">Total</th>
+              </tr>
+            </thead>
             <tbody>
               {% for t in latest %}
                 <tr>
-                  <td><a href="{{ url_for('transaksi_detail', transaction_id=t.id) }}">{{ t.kode_transaksi }}</a><small class="d-block text-muted">{{ t.tanggal_transaksi }}</small></td>
-                  <td class="text-end">{{ t.total_harga|rupiah }}</td>
+                  <td>
+                    <a href="{{ url_for('transaksi_detail', transaction_id=t.id) }}">{{ t.kode_transaksi }}</a>
+                    <span class="cell-sub">{{ t.tanggal_transaksi }}</span>
+                  </td>
+                  <td class="num">{{ t.total_harga|rupiah }}</td>
                 </tr>
               {% else %}
                 <tr>
-                  <td class="text-muted">Belum ada transaksi.</td>
+                  <td colspan="2" class="empty">Belum ada transaksi. Transaksi dari menu Kasir akan muncul di sini.</td>
                 </tr>
               {% endfor %}
             </tbody>
